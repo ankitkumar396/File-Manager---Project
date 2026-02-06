@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Manager</title> 
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .card {
+            margin-bottom: 20px;
+        }
+        textarea {
+            resize: vertical;
+        }
+        .file-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .card-header{
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .form-control{
+            font-size: 15px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">📁 File Manager</h2> 
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row"> 
+
+        <div class="col-md-4"> 
+            
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    Available Files
+                </div>
+                <ul class="list-group list-group-flush file-list">
+                    {% for file in files %}
+                        <li class="list-group-item">{{ file }}</li>
+                    {% else %}
+                        <li class="list-group-item text-muted">No files found</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    Read File
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/read">
+                        <input type="text" name="filename" class="form-control mb-2" placeholder="File name" required>
+                        <button class="btn btn-primary w-100">Read</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-8">
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    Create File
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/create">
+                        <input type="text" name="filename" class="form-control mb-2" placeholder="File name" required>
+                        <textarea name="content" class="form-control mb-2" rows="3" placeholder="File content"></textarea>
+                        <button class="btn btn-success w-100">Create</button>
+                    </form>
+                </div>
+            </div>
+
+            {% if filedata %}
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    File Content
+                </div>
+                <div class="card-body">
+                    <textarea class="form-control" rows="5" readonly>{{ filedata }}</textarea>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mt-5">
+                <div class="card-header bg-primary text-white">
+                    Update File
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/update">
+                        <input type="text" name="filename" class="form-control mb-2" placeholder="Existing file name" required>
+
+                        <select name="action" class="form-select mb-2">
+                            <option value="overwrite">Overwrite</option>
+                            <option value="append">Append</option>
+                            <option value="rename">Rename</option>
+                        </select>
+
+                        <input type="text" name="newname" class="form-control mb-2" placeholder="New name (for rename)">
+                        <textarea name="content" class="form-control mb-2" rows="3" placeholder="Content (overwrite/append)"></textarea>
+
+                        <button class="btn btn-primary w-20px">Update</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-5">
+                <div class="card-header bg-danger text-white">
+                    Delete File
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/delete">
+                        <input type="text" name="filename" class="form-control mb-2" placeholder="File name" required>
+                        <button class="btn btn-danger w-20px">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
